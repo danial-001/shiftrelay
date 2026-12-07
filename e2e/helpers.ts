@@ -24,6 +24,8 @@ export async function signUpExample(page: Page, name = 'Ava Lindgren'): Promise<
 }
 
 export async function expectNoSeriousA11y(page: Page): Promise<void> {
+  // Let entrance animations finish first: axe measures contrast on half-faded text as a failure.
+  await page.waitForTimeout(1200);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);

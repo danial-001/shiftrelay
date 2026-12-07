@@ -5,8 +5,8 @@ const py = process.platform === 'win32' ? '.venv/Scripts/python' : 'python';
 
 export default defineConfig({
   testDir: 'e2e',
-  // The hosted smoke test runs in CI and whenever BASE_URL points at a deployment.
-  testIgnore: CI || process.env.BASE_URL ? [] : ['**/smoke.spec.ts'],
+  // The hosted smoke test checks Vercel's security headers, so it only runs when BASE_URL points at a deployment.
+  testIgnore: process.env.BASE_URL ? [] : ['**/smoke.spec.ts'],
   timeout: 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,

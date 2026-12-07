@@ -11,6 +11,9 @@ export class ApiError extends Error {
 }
 
 let csrfReady: Promise<void> | null = null;
+// The token from /api/csrf's body. Used only until the browser exposes the cookie: WebKit can resolve the
+// fetch before document.cookie shows the new csrftoken, and the first POST would then go without one.
+let csrfFromBody = '';
 
 function readCookie(name: string): string {
   const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
@@ -19,7 +22,14 @@ function readCookie(name: string): string {
 
 async function ensureCsrf(): Promise<void> {
   if (readCookie('csrftoken')) return;
-  csrfReady ??= fetch('/api/csrf', { credentials: 'same-origin' }).then(() => undefined);
+  csrfReady ??= fetch('/api/csrf', { credentials: 'same-origin' })
+    .then((r) => r.json() as Promise<{ csrf?: string }>)
+    .then((d) => {
+      csrfFromBody = d.csrf ?? '';
+    })
+    .catch(() => {
+      csrfReady = null;
+    });
   await csrfReady;
 }
 
@@ -29,7 +39,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   if (method !== 'GET') {
     await ensureCsrf();
     headers['Content-Type'] = 'application/json';
-    headers['X-CSRFToken'] = readCookie('csrftoken');
+    headers['X-CSRFToken'] = readCookie('csrftoken') || csrfFromBody;
   }
   let res: Response;
   try {
