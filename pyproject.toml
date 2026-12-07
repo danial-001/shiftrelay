@@ -1,3 +1,16 @@
+[project]
+name = "shiftrelay"
+version = "2.0.0"
+requires-python = ">=3.12"
+# Keep in step with requirements.txt. Vercel's Python builder installs from here when pyproject.toml exists.
+dependencies = [
+    "Django==5.2.9",
+    "djangorestframework==3.16.1",
+    "psycopg[binary]==3.2.13",
+    "argon2-cffi==25.1.0",
+    "dj-database-url==3.0.1",
+]
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 pythonpath = ["server"]

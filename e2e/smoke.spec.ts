@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { readAllStations, readBackAll, signUpExample } from './helpers';
 
 test('hosted: health, headers, sign up, acknowledge, sealed edit refused, delete line', async ({ page, request }) => {
+  test.setTimeout(300_000); // round trips to the Singapore region
   const health = await request.get('/api/health');
   expect(health.ok()).toBe(true);
   expect((await health.json()).db).toBe('ok');

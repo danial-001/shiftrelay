@@ -73,3 +73,17 @@ The owner found the hospital ward hard to relate to and too small a use case. Th
   - The top bar wrapped at 1600 px.
   - The add-action form stacked.
   - axe flagged "link-in-text-block" on the sign-in note. Inline links are now underlined.
+
+## 2026-12-07: shipped
+
+- **Public repo:** https://github.com/danial-001/shiftrelay
+- **Live site:** https://shiftrelay-danialwajahat.vercel.app (also https://shiftrelay-two.vercel.app). Vercel project `shiftrelay`, region sin1, deployed from a git-free copy (`scripts/deploy-copy.mjs --prod`).
+- **Database:**
+  - Neon was added with `vercel integration add neon --meta region=sin1 --name shiftrelay-db`.
+  - Migrations ran from this PC against `DATABASE_URL_UNPOOLED`, and the triggers are in place.
+  - The shared demo was seeded through `POST /api/admin/reset`.
+- **Environment:** `DJANGO_SECRET_KEY`, `RESET_SECRET` and `DEMO_PASSWORD` are stored as sensitive values. `ALLOWED_HOSTS=.vercel.app`, and `CSRF_TRUSTED_ORIGINS` lists the two production hosts. Secrets are kept only in Vercel and a local scratch file.
+- **Bugs found while deploying, now fixed:**
+  - The first deploy failed with `No module named 'django'`. Because `pyproject.toml` exists (it only held tool settings), Vercel's Python builder reads dependencies from it rather than from `requirements.txt`. The dependencies are now declared in `[project]` too.
+  - `deploy-copy.mjs` now skips `.env*` and no longer crashes when Windows won't delete the temp folder.
+- **Hosted smoke test** (`BASE_URL=… npx playwright test e2e/smoke.spec.ts --project=chromium`): **passed in 20 s**. It covers health, security headers, sign-up with the example, read-backs, acknowledge, the refused edit of a sealed entry, and deleting the line.

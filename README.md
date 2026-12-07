@@ -2,6 +2,8 @@
 
 **Shift handover for car assembly lines. Every open issue is handed over and read back, and nothing is quietly changed later.**
 
+**Live:** https://shiftrelay-danialwajahat.vercel.app (choose **Open the example plant**)
+
 The example plant (Northgate Motors, Plant 2, Final assembly Line 3) and everyone in it are made up.
 
 ![Line console](docs/launch/screenshot-console.png)

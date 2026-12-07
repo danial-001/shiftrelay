@@ -7,7 +7,7 @@ import { join, relative, resolve, sep } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const dest = mkdtempSync(join(tmpdir(), 'shiftrelay-deploy-'));
-const skip = ['.git', 'node_modules', '.venv', 'web/dist', 'test-results', 'playwright-report', '.data', '.hypothesis', '.ruff_cache', 'video'];
+const skip = ['.git', 'node_modules', '.venv', 'web/dist', 'test-results', 'playwright-report', '.data', '.hypothesis', '.ruff_cache', 'video', '.env.local', '.env'];
 
 cpSync(root, dest, {
   recursive: true,
@@ -19,5 +19,9 @@ cpSync(root, dest, {
 console.log(`Copied to ${dest}`);
 const args = ['vercel', 'deploy', '--yes', ...(process.argv.includes('--prod') ? ['--prod'] : [])];
 const res = spawnSync('npx', args, { cwd: dest, stdio: 'inherit', shell: true });
-rmSync(dest, { recursive: true, force: true });
+try {
+  rmSync(dest, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+} catch {
+  console.warn(`Could not remove ${dest}; delete it later.`);
+}
 process.exit(res.status ?? 1);

@@ -12,3 +12,6 @@ playwright-report/
 .hypothesis/
 .ruff_cache/
 video/out/
+
+.vercel
+.env*
