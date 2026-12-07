@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "shiftrelay-api",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["server/manage.py", "runserver", "127.0.0.1:8291", "--noreload"],
+      "port": 8291
+    },
+    {
+      "name": "shiftrelay-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3291
+    }
+  ]
+}

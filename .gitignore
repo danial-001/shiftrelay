@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+web/dist/
+test-results/
+playwright-report/
+.data/
+.env
+.env.local
+.vercel
+.hypothesis/
+.ruff_cache/
+video/out/

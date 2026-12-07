@@ -1,0 +1,36 @@
+from django.urls import path
+
+from . import views as v
+
+urlpatterns = [
+    path("health", v.health),
+    path("csrf", v.csrf),
+    path("auth/signup", v.signup),
+    path("auth/login", v.login_view),
+    path("auth/logout", v.logout_view),
+    path("auth/me", v.me),
+    path("auth/view-as", v.view_as),
+    path("line", v.line_state),
+    path("issues/<int:issue_id>", v.issue_detail),
+    path("issues/<int:issue_id>/actions", v.issue_actions),
+    path("issues/<int:issue_id>/contingencies", v.issue_contingencies),
+    path("issues/<int:issue_id>/observations", v.issue_observations),
+    path("actions/<int:action_id>", v.action_detail),
+    path("actions/<int:action_id>/done", v.action_done),
+    path("handovers", v.handovers),
+    path("handovers/current", v.handover_current),
+    path("handovers/verify", v.handover_verify),
+    path("handovers/<int:handover_id>/console", v.handover_console),
+    path("handovers/<int:handover_id>/submit", v.handover_submit),
+    path("handovers/<int:handover_id>/opened", v.handover_opened),
+    path("handovers/<int:handover_id>/acknowledge", v.handover_acknowledge),
+    path("entries/<int:entry_id>", v.entry_detail),
+    path("entries/<int:entry_id>/readback", v.entry_readback),
+    path("entries/<int:entry_id>/corrections", v.entry_corrections),
+    path("insights", v.insights_view),
+    path("team", v.team),
+    path("team/invites", v.team_invites),
+    path("join/<str:token>", v.join),
+    path("workspace", v.workspace_detail),
+    path("admin/reset", v.admin_reset),
+]

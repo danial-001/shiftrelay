@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.4.2
+pytest-django==4.11.1
+hypothesis==6.140.2
+ruff==0.14.2

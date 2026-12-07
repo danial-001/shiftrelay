@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShiftRelay · Line console (redesign mock)</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-rows: 56px auto auto 1fr; height: 100vh; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 22px; padding: 0 22px; border-bottom: 1px solid var(--line); background: var(--asphalt-950); }
+  .crumb { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--asphalt-850); font-size: 13px; }
+  .crumb b { font-weight: 600; }
+  .nav { display: flex; gap: 4px; margin-left: 6px; }
+  .nav a { padding: 8px 12px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-weight: 500; font-size: 13px; }
+  .nav a.on { color: var(--text-1); background: var(--plum-900); box-shadow: 0 0 0 1px rgba(217,139,178,0.25) inset; }
+  .grow { flex: 1; }
+  .clock { font: 600 22px/1 var(--font-display); letter-spacing: 0.06em; }
+  .clock small { font: 500 11px/1 var(--font-ui); color: var(--text-3); letter-spacing: 0.08em; margin-left: 6px; text-transform: uppercase; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--font-ui); background: linear-gradient(135deg, var(--rose-500), var(--magenta-700)); }
+
+  /* cluster */
+  .cluster { display: grid; grid-template-columns: 210px 210px 1fr 300px; gap: 14px; padding: 16px 22px 0; }
+  .panel { background: var(--asphalt-850); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  .gauge { position: relative; height: 140px; overflow: hidden; }
+  .gauge svg { position: absolute; left: 50%; top: 4px; width: 128px; height: 128px; margin-left: -64px; }
+  .gauge .read { position: absolute; top: 44px; left: 0; right: 0; text-align: center; }
+  .gauge .num { font: 700 36px/1 var(--font-display); }
+  .gauge .unit { display: block; margin-top: 2px; font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; color: var(--text-3); text-transform: uppercase; }
+  .gauge .sub { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--text-2); }
+  .arc-val { stroke-dasharray: var(--len) 999; animation: sweep 1.6s cubic-bezier(.2,.8,.2,1) both; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 20px 22px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat .k { font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+  .stat .v { margin-top: 12px; font: 600 38px/1 var(--font-display); }
+  .stat .v small { font-size: 18px; color: var(--text-3); }
+  .stat .d { margin-top: 8px; font-size: 12px; color: var(--text-2); }
+  .bar { margin-top: 10px; height: 4px; border-radius: 2px; background: var(--asphalt-700); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--magenta-700), var(--rose-300)); }
+  .due { padding: 18px 20px; display: flex; gap: 16px; align-items: center; background: linear-gradient(135deg, var(--plum-900), var(--asphalt-850) 70%); border-color: rgba(217,139,178,0.25); }
+  .due .k { font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose-300); }
+  .due .v { margin-top: 8px; font: 600 26px/1.05 var(--font-display); }
+  .due .d { margin-top: 6px; font-size: 12px; color: var(--text-2); }
+  .ring { width: 78px; height: 78px; flex: none; }
+
+  .shiftbar { margin: 14px 22px 0; display: flex; align-items: center; padding: 0 6px; height: 58px; }
+  .sb { display: flex; align-items: baseline; gap: 8px; padding: 0 18px; border-right: 1px solid var(--line); }
+  .sb .k { font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+  .sb b { font: 600 24px/1 var(--font-display); letter-spacing: 0.02em; }
+  .sb .faint { font-size: 12px; }
+  .due-sb { margin-left: auto; border-right: 0; padding: 8px 16px; border-radius: 10px; background: var(--plum-900); box-shadow: 0 0 0 1px rgba(217,139,178,0.3) inset; }
+  .due-sb .k { color: var(--rose-300); }
+  .due-sb b { font-size: 20px; }
+  /* line map */
+  .linemap { margin: 14px 22px 0; padding: 16px 20px 18px; position: relative; overflow: hidden; }
+  .lm-head { display: flex; align-items: center; gap: 14px; }
+  .lm-head h3 { font: 600 15px/1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; }
+  .legend { display: flex; gap: 14px; margin-left: auto; font-size: 12px; color: var(--text-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .zones { display: grid; grid-template-columns: 8fr 8fr 8fr 1.3fr; gap: 10px; margin-top: 14px; }
+  .zone { font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; color: var(--text-3); text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px dashed var(--line-strong); }
+  .track { position: relative; margin-top: 12px; }
+  .stations { display: grid; grid-template-columns: repeat(24, 1fr) 1.3fr; gap: 6px; position: relative; z-index: 2; }
+  .st { height: 46px; border-radius: 7px; background: var(--asphalt-800); border: 1px solid var(--line); display: grid; place-items: center; font: 600 13px/1 var(--font-display); letter-spacing: 0.04em; color: var(--text-2); position: relative; }
+  .st::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--run); opacity: 0.75; }
+  .st.warn { color: var(--warn); border-color: rgba(245,184,65,0.55); background: rgba(245,184,65,0.07); }
+  .st.warn::after { background: var(--warn); opacity: 1; }
+  .st.stop { color: #fff; border-color: var(--stop); background: rgba(255,92,108,0.18); animation: pulse 1.6s ease-in-out infinite; }
+  .st.stop::after { background: var(--stop); opacity: 1; }
+  .st.maint { color: var(--maint); border-color: rgba(108,180,255,0.5); }
+  .st.maint::after { background: var(--maint); opacity: 1; }
+  .st.sel { outline: 2px solid var(--rose-300); outline-offset: 3px; }
+  .st.eol { color: var(--rose-300); border-color: rgba(217,139,178,0.4); background: var(--plum-900); }
+  .st.eol::after { background: var(--rose-300); }
+  .conveyor { position: relative; height: 26px; margin-top: 8px; }
+  .conveyor .belt { position: absolute; left: 0; right: 0; bottom: 2px; }
+  .conveyor .mini { position: absolute; bottom: 7px; left: 0; width: 46px; height: 16px; animation: roll 14s linear infinite; }
+  .conveyor .gap { position: absolute; bottom: 0; height: 26px; border-left: 2px dashed var(--stop); opacity: 0.8; }
+
+  /* work area */
+  .work { display: grid; grid-template-columns: 380px 1fr 360px; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
+  .col { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .col-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
+  .col-h h4 { font: 600 13px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); }
+  .issues { padding: 0 10px 10px; display: grid; gap: 8px; overflow: hidden; }
+  .issue { padding: 12px 12px 12px 14px; border-radius: 10px; background: var(--asphalt-800); border: 1px solid var(--line); position: relative; }
+  .issue::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sev); }
+  .issue.on { background: linear-gradient(90deg, rgba(106,30,85,0.45), var(--asphalt-800)); border-color: rgba(217,139,178,0.45); }
+  .issue .t { display: flex; align-items: center; gap: 8px; }
+  .issue .id { font: 700 15px/1 var(--font-display); letter-spacing: 0.04em; }
+  .issue .name { font-weight: 600; font-size: 13px; }
+  .issue .tags { margin-left: auto; display: flex; gap: 6px; }
+  .issue p { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+
+  .detail { padding: 18px 22px; overflow: hidden; }
+  .dh { display: flex; align-items: flex-start; gap: 14px; }
+  .dh .big { font: 700 44px/0.9 var(--font-display); letter-spacing: 0.02em; }
+  .dh h2 { font: 600 22px/1.1 var(--font-display); }
+  .dh .meta { margin-top: 4px; font-size: 12.5px; color: var(--text-2); }
+  .dh .tags { margin-left: auto; display: flex; gap: 8px; }
+  .chart { margin-top: 14px; padding: 12px 14px 6px; border-radius: 12px; background: var(--asphalt-900); border: 1px solid var(--line); }
+  .chart-h { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+  .chart-h b { color: var(--text-1); font-weight: 600; }
+  .chart svg { width: 100%; height: 150px; display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .sub-h { font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+  .trail { display: flex; gap: 6px; align-items: flex-end; }
+  .shift { flex: 1; text-align: center; font-size: 11px; color: var(--text-3); }
+  .shift i { display: block; height: 30px; border-radius: 6px; margin-bottom: 6px; background: var(--asphalt-700); border: 1px solid var(--line); }
+  .shift.raised i { background: rgba(245,184,65,0.25); border-color: var(--warn); }
+  .shift.carry i { background: repeating-linear-gradient(-45deg, rgba(217,139,178,0.35) 0 5px, rgba(217,139,178,0.12) 5px 10px); border-color: var(--rose-300); }
+  .shift.now i { box-shadow: 0 0 0 2px var(--rose-300); }
+  .log { display: grid; gap: 9px; }
+  .log div { display: grid; grid-template-columns: 76px 1fr; gap: 8px; font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+  .log time { font: 500 12px var(--font-mono); color: var(--text-3); }
+  .log b { color: var(--text-1); font-weight: 600; }
+  .next { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px dashed rgba(217,139,178,0.5); background: rgba(59,28,50,0.5); font-size: 13px; }
+  .next b { color: var(--rose-300); font: 600 11px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+
+  .sign { padding: 18px; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--asphalt-850), var(--asphalt-900)); }
+  .sign h3 { font: 600 24px/1.05 var(--font-display); }
+  .sign .to { margin-top: 6px; font-size: 13px; color: var(--text-2); }
+  .handoff { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--asphalt-800); border: 1px solid var(--line); font-size: 12.5px; }
+  .handoff .avatar { width: 28px; height: 28px; font-size: 11px; }
+  .handoff .avatar.b { background: linear-gradient(135deg, #5a5560, #2e2a32); }
+  .handoff .arrow { flex: 1; height: 2px; background: linear-gradient(90deg, var(--rose-500), var(--rose-300)); position: relative; }
+  .handoff .arrow::after { content: ''; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: var(--rose-300); }
+  .rb { margin-top: 12px; display: grid; gap: 8px; }
+  .rb-item { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--asphalt-800); }
+  .chk { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; border: 1.5px solid var(--line-strong); }
+  .done .chk { border: 0; background: var(--run); color: #0d2a1d; }
+  .rb-item .t { font-size: 13px; font-weight: 600; }
+  .rb-item q { display: block; margin-top: 3px; font-size: 12px; color: var(--text-2); quotes: '"' '"'; }
+  .rb-item .p { margin-top: 3px; font-size: 12px; color: var(--text-3); }
+  .progress { margin-top: 10px; display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+  .seal-btn { margin-top: auto; flex: none; width: 100%; height: 48px; font-size: 15px; }
+  .fine { margin-top: 10px; font-size: 12px; color: var(--text-3); text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h11M11 6l6 6-6 6"/><path d="M19 5v14"/></svg></div>ShiftRelay</div>
+    <div class="crumb"><span class="faint">Plant 2</span> / <b>Final assembly · Line 3</b></div>
+    <nav class="nav"><a class="on" href="#">Line</a><a href="#">Handovers</a><a href="#">Trends</a><a href="#">Team</a></nav>
+    <div class="grow"></div>
+    <div class="clock">05:42<small>Thu · Night shift</small></div>
+    <div class="who"><div class="avatar">HW</div><div><b>Hannah Weber</b><div class="faint" style="font-size:12px">Night lead</div></div></div>
+  </header>
+
+  <section class="panel shiftbar">
+    <div class="sb"><span class="k">Built</span><b>412</b><span class="faint">/ 440</span></div>
+    <div class="sb"><span class="k">Jobs per hour</span><b>58</b><span class="faint">target 60</span></div>
+    <div class="sb"><span class="k">Downtime</span><b>46 min</b><span class="faint">31 at C-14</span></div>
+    <div class="sb"><span class="k">On hold</span><b>12 cars</b><span class="faint">yard B</span></div>
+    <div class="sb due-sb"><span class="k">Shift change 06:00</span><b>Hand over to Daniel in 18 min</b></div>
+  </section>
+
+  <section class="panel linemap">
+    <div class="lm-head"><h3>Line 3 · live</h3><span class="faint" style="font-size:12px">Takt 62 s · 24 stations + end-of-line test</span>
+      <div class="legend"><span><i style="background:var(--run)"></i>Run</span><span><i style="background:var(--warn)"></i>Warn</span><span><i style="background:var(--stop)"></i>Stop</span><span><i style="background:var(--maint)"></i>Note</span></div>
+    </div>
+    <div class="zones"><div class="zone">Trim · T-01 to T-08</div><div class="zone">Chassis · C-09 to C-16</div><div class="zone">Final · F-17 to F-24</div><div class="zone">Test</div></div>
+    <div class="track">
+      <div class="stations" id="stations"></div>
+      <div class="conveyor" id="conveyor"><div class="belt"></div></div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="panel col">
+      <div class="col-h"><h4>Open at handover · 5</h4><span class="faint" style="font-size:12px">Stop first, then longest carried</span></div>
+      <div class="issues">
+        <div class="issue on" style="--sev:var(--stop)"><div class="t"><span class="id">C-14</span><span class="name">Wheel nut runner</span><span class="tags"><span class="tag stop">Stop</span><span class="tag carried">Stuck 4×</span></span></div><p>Reads 3% low on wheel nuts. Cars re-torqued by hand at C-15.</p></div>
+        <div class="issue" style="--sev:var(--warn)"><div class="t"><span class="id">T-06</span><span class="name">Glazing robot</span><span class="tags"><span class="tag warn">Warn</span><span class="tag carried">Carried 2×</span></span></div><p>Primer bead skips. 6 stops last shift, 41 min lost. Ticket MX-2291.</p></div>
+        <div class="issue" style="--sev:var(--warn)"><div class="t"><span class="id">T-03</span><span class="name">Door seal kits</span><span class="tags"><span class="tag warn">Warn</span><span class="tag carried">Carried 1×</span></span></div><p>1.5 h of stock left. Truck due 08:40, so the line could stop near 08:10.</p></div>
+        <div class="issue" style="--sev:var(--warn)"><div class="t"><span class="id">F-23</span><span class="name">Paint audit</span><span class="tags"><span class="tag warn">Warn</span></span></div><p>12 cars held for orange peel on the roof. Parked in yard B.</p></div>
+        <div class="issue" style="--sev:var(--maint)"><div class="t"><span class="id">F-19</span><span class="name">Floor</span><span class="tags"><span class="tag maint">Note</span></span></div><p>Oil spot cleaned. Cone stays until the floor is dry.</p></div>
+      </div>
+    </div>
+
+    <div class="panel col detail">
+      <div class="dh">
+        <div class="big">C-14</div>
+        <div><h2>Wheel nut runner</h2><div class="meta">Chassis zone · Owner Marcus Lindqvist, maintenance · First raised Wed afternoon</div></div>
+        <div class="tags"><span class="tag stop">Stop</span><span class="tag carried">Stuck 4×</span></div>
+      </div>
+      <div class="chart">
+        <div class="chart-h"><span>Wheel nut torque, last 8 h · <b>spec 118 to 132 Nm</b></span><span>Now <b style="color:var(--stop)">114 Nm</b></span></div>
+        <svg id="torque" viewBox="0 0 700 150" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="two">
+        <div>
+          <div class="sub-h">Carried across shifts</div>
+          <div class="trail">
+            <div class="shift"><i></i>Wed M</div>
+            <div class="shift raised"><i></i>Wed A</div>
+            <div class="shift carry"><i></i>Wed N</div>
+            <div class="shift carry"><i></i>Thu M</div>
+            <div class="shift carry"><i></i>Thu A</div>
+            <div class="shift carry now"><i></i>Thu N</div>
+          </div>
+          <div class="next"><b>Ask of the morning shift</b>Keep the hand torque check at C-15 until the 07:30 re-calibration passes. Marcus signs it off.</div>
+        </div>
+        <div>
+          <div class="sub-h">Shift notes</div>
+          <div class="log">
+            <div><time>05:10</time><span><b>Hannah W.</b> 3 of 5 spindles read 116 Nm. Andon pulled, hand check started at C-15.</span></div>
+            <div><time>02:40</time><span><b>Tomás R.</b> Swapped spindle 3. No change.</span></div>
+            <div><time>Wed 15:20</time><span><b>Isabel M.</b> Tool tech booked for Thu 07:30.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel col sign">
+      <h3>Hand over Night → Morning</h3>
+      <div class="to">Daniel reads back each Stop and Warn station, then signs.</div>
+      <div class="handoff"><div class="avatar">HW</div><span>Hannah</span><div class="arrow"></div><span>Daniel</span><div class="avatar b">DO</div></div>
+      <div class="rb">
+        <div class="rb-item done"><div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div><div class="t">C-14 · Wheel nut runner</div><q>Hand torque at C-15 until the 07:30 recal passes.</q></div></div>
+        <div class="rb-item done"><div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div><div class="t">T-06 · Glazing robot</div><q>Watch the primer bead, chase MX-2291 at 08:00.</q></div></div>
+        <div class="rb-item"><div class="chk"></div><div><div class="t">T-03 · Door seal kits</div><div class="p">Not read back yet</div></div></div>
+        <div class="rb-item"><div class="chk"></div><div><div class="t">F-23 · Paint audit</div><div class="p">Not read back yet</div></div></div>
+      </div>
+      <div class="progress"><span>Read back 2 of 4</span><span>F-19 note needs no read-back</span></div>
+      <div class="bar"><i style="width:50%"></i></div>
+      <button class="btn btn-primary seal-btn" disabled>Acknowledge and seal</button>
+      <div class="fine">Sealed in Postgres once signed. Corrections only.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // gauges
+  function gauge(el, val, max, unit, sub, color) {
+    const r = 64, c = 2 * Math.PI * r, span = c * 240 / 360, v = span * Math.min(val / max, 1);
+    let ticks = '';
+    for (let i = 0; i <= 12; i++) {
+      const a = (150 + i * 20) * Math.PI / 180, r1 = 76, r2 = i % 3 ? 72 : 68;
+      ticks += `<line x1="${85 + r1 * Math.cos(a)}" y1="${85 + r1 * Math.sin(a)}" x2="${85 + r2 * Math.cos(a)}" y2="${85 + r2 * Math.sin(a)}" stroke="#4b4150" stroke-width="1.5"/>`;
+    }
+    el.innerHTML = `<svg viewBox="0 0 170 170">${ticks}
+      <circle cx="85" cy="85" r="${r}" fill="none" stroke="#2e2a32" stroke-width="9" stroke-linecap="round" stroke-dasharray="${span} ${c}" transform="rotate(150 85 85)"/>
+      <circle class="arc-val" style="--len:${v}" cx="85" cy="85" r="${r}" fill="none" stroke="url(#gg${el.id})" stroke-width="9" stroke-linecap="round" transform="rotate(150 85 85)"/>
+      <defs><linearGradient id="gg${el.id}" x1="0" x2="1"><stop offset="0" stop-color="#6a1e55"/><stop offset="1" stop-color="${color}"/></linearGradient></defs></svg>
+      <div class="read"><div class="num">${val}</div><span class="unit">${unit}</span></div><div class="sub">${sub}</div>`;
+  }
+
+  // stations
+  const state = { 'T-03': 'warn', 'T-06': 'warn', 'C-14': 'stop sel', 'F-19': 'maint', 'F-23': 'warn' };
+  const st = document.getElementById('stations');
+  const ids = [];
+  for (let i = 1; i <= 24; i++) ids.push((i <= 8 ? 'T' : i <= 16 ? 'C' : 'F') + '-' + String(i).padStart(2, '0'));
+  st.innerHTML = ids.map(id => `<div class="st ${state[id] || ''}">${id}</div>`).join('') + '<div class="st eol">EOL</div>';
+
+  // cars on the conveyor (they bunch up before the stopped station)
+  const conv = document.getElementById('conveyor');
+  const car = (fill, delay) => `<svg class="mini" style="animation-delay:${delay}s" viewBox="0 0 64 22"><path d="M2 18 L3 12 Q4 9 9 9 L18 8 Q24 2 32 2 L42 2 Q48 3 52 8 L60 10 Q63 11 63 15 L63 18 Z" fill="${fill}" stroke="#d98bb2" stroke-width="1"/><circle cx="16" cy="18" r="4" fill="#111113" stroke="#8a7f88"/><circle cx="50" cy="18" r="4" fill="#111113" stroke="#8a7f88"/></svg>`;
+  conv.insertAdjacentHTML('beforeend', [0, -2, -4, -6, -8, -10, -12].map((d, i) => car(['#6a1e55', '#3b1c32', '#4d2142'][i % 3], d)).join(''));
+
+  // torque chart
+  const svg = document.getElementById('torque');
+  const W = 700, H = 150, lo = 105, hi = 138, y = v => H - 12 - (v - lo) / (hi - lo) * (H - 24);
+  const pts = [125,126,124,125,126,125,124,124,123,123,122,122,121,121,120,120,119,119,118,117,116,116,115,114];
+  const x = i => 10 + i * (W - 20) / (pts.length - 1);
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const cross = pts.findIndex(v => v < 118);
+  const hours = ['22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00'];
+  svg.innerHTML = `
+    <defs><linearGradient id="fillT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a64d79" stop-opacity="0.35"/><stop offset="1" stop-color="#a64d79" stop-opacity="0"/></linearGradient></defs>
+    <rect x="0" y="${y(132)}" width="${W}" height="${y(118) - y(132)}" fill="#3b1c32" opacity="0.55"/>
+    <line x1="0" x2="${W}" y1="${y(118)}" y2="${y(118)}" stroke="#ff5c6c" stroke-dasharray="4 4" stroke-width="1"/>
+    <line x1="0" x2="${W}" y1="${y(125)}" y2="${y(125)}" stroke="#4b4150" stroke-dasharray="2 4" stroke-width="1"/>
+    <path d="${line} L${x(pts.length - 1)} ${H} L${x(0)} ${H} Z" fill="url(#fillT)"/>
+    <path d="${line}" fill="none" stroke="#d98bb2" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="${pts.slice(cross - 1).map((v, j) => `${j ? 'L' : 'M'}${x(cross - 1 + j)} ${y(v)}`).join(' ')}" fill="none" stroke="#ff5c6c" stroke-width="2.6"/>
+    <circle cx="${x(pts.length - 1)}" cy="${y(114)}" r="5" fill="#ff5c6c" stroke="#1a1a1d" stroke-width="2"/>
+    <line x1="${x(cross)}" x2="${x(cross)}" y1="10" y2="${H}" stroke="#ff5c6c" stroke-opacity="0.5"/>
+    <text x="${x(cross) - 6}" y="20" text-anchor="end" fill="#ff5c6c" font-family="Inter" font-size="11">05:10 andon pulled</text>
+    <text x="${W - 6}" y="${y(132) + 13}" text-anchor="end" fill="#8a7f88" font-family="Inter" font-size="10">132</text>
+    <text x="${W - 6}" y="${y(118) - 4}" text-anchor="end" fill="#8a7f88" font-family="Inter" font-size="10">118</text>
+    ${hours.map((h, i) => `<text x="${10 + i * (W - 40) / 7}" y="${H - 1}" fill="#8a7f88" font-family="JetBrains Mono" font-size="9">${h}</text>`).join('')}`;
+</script>
+</body>
+</html>

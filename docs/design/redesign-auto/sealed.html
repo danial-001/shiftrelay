@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShiftRelay · Handover sealed (redesign mock)</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+  body { overflow: hidden; }
+  .bg { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; filter: blur(3px) brightness(0.45) saturate(0.8); transform: scale(1.02); }
+  .veil { position: fixed; inset: 0; background: radial-gradient(800px 500px at 50% 42%, rgba(106,30,85,0.35), rgba(17,17,19,0.75) 70%); }
+  .stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+
+  @keyframes stamp { 0% { transform: scale(1.12) rotate(-1.5deg); opacity: 0; } 60% { transform: scale(0.985) rotate(0); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+  .plate {
+    position: relative; width: 720px; padding: 30px 38px 28px; border-radius: 18px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+      linear-gradient(160deg, #4d2142, #3b1c32 45%, #241521);
+    border: 1px solid rgba(217,139,178,0.45);
+    box-shadow: 0 0 0 6px rgba(59,28,50,0.6), 0 0 0 7px rgba(217,139,178,0.18), 0 40px 80px -20px rgba(0,0,0,0.8), 0 0 120px rgba(166,77,121,0.3);
+    animation: stamp 0.7s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  .plate::after { content: ''; position: absolute; inset: 0; border-radius: 18px; background: radial-gradient(circle at 50% 40%, rgba(245,217,231,0.5), transparent 60%); animation: flash 0.9s ease-out 0.35s both; pointer-events: none; }
+  .rivet { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f5d9e7, #a64d79 50%, #3b1c32); box-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .rivet.a { top: 14px; left: 14px; } .rivet.b { top: 14px; right: 14px; } .rivet.c { bottom: 14px; left: 14px; } .rivet.d { bottom: 14px; right: 14px; }
+  .ph { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(217,139,178,0.3); }
+  .lock { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; background: rgba(17,17,19,0.5); border: 1px solid rgba(217,139,178,0.5); color: var(--rose-100); }
+  .ph .k { font: 600 12px/1 var(--font-display); letter-spacing: 0.24em; color: var(--rose-300); text-transform: uppercase; }
+  .ph h1 { margin-top: 6px; font: 700 40px/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+  .ph .no { margin-left: auto; text-align: right; font: 500 12px/1.5 var(--font-mono); color: var(--rose-100); opacity: 0.8; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 24px; padding: 20px 0; }
+  .f .k { font: 600 11px/1 var(--font-display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose-300); opacity: 0.85; }
+  .f .v { margin-top: 7px; font: 600 19px/1.15 var(--font-display); letter-spacing: 0.02em; }
+  .f .v small { display: block; font: 400 12px/1.3 var(--font-ui); color: var(--text-2); letter-spacing: 0; margin-top: 3px; }
+  .hash { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(17,17,19,0.55); border: 1px solid rgba(217,139,178,0.25); font: 500 13px/1 var(--font-mono); color: var(--text-2); }
+  .hash b { color: var(--text-1); font-weight: 500; }
+  .hash .ok { margin-left: auto; color: var(--run); display: inline-flex; gap: 6px; align-items: center; }
+
+  .chain { display: flex; align-items: center; }
+  .link { width: 26px; height: 2px; background: repeating-linear-gradient(90deg, var(--rose-500) 0 5px, transparent 5px 8px); }
+  .mini-plate { width: 112px; padding: 9px 10px; border-radius: 9px; background: var(--asphalt-850); border: 1px solid var(--line-strong); }
+  .mini-plate .s { font: 600 13px/1 var(--font-display); letter-spacing: 0.06em; }
+  .mini-plate .h { margin-top: 5px; font: 400 11px/1 var(--font-mono); color: var(--text-3); }
+  .mini-plate.now { border-color: var(--rose-300); background: var(--plum-900); box-shadow: 0 0 24px rgba(166,77,121,0.45); }
+  .mini-plate.now .h { color: var(--rose-100); }
+
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+  .refuse { width: 720px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 14px; background: rgba(31,30,34,0.95); border: 1px solid rgba(255,92,108,0.6); box-shadow: 0 20px 50px -20px rgba(255,92,108,0.35); animation: rise .5s 0.9s ease-out both; }
+  .refuse .k { font: 600 11px/1 var(--font-display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--stop); }
+  .refuse p { margin-top: 6px; font-size: 15px; }
+  .refuse code { display: block; margin-top: 6px; font: 400 12px var(--font-mono); color: var(--text-3); }
+</style>
+</head>
+<body>
+<iframe class="bg" src="console.html" tabindex="-1" aria-hidden="true"></iframe>
+<div class="veil"></div>
+<main class="stage">
+  <section class="plate" aria-label="Handover sealed">
+    <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i><i class="rivet d"></i>
+    <div class="ph">
+      <div class="lock"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><path d="M12 14.5v2.5"/></svg></div>
+      <div><div class="k">Northgate Motors · Plant 2</div><h1>Handover sealed</h1></div>
+      <div class="no">No. 0214<br>Line 3</div>
+    </div>
+    <div class="grid">
+      <div class="f"><div class="k">Shift</div><div class="v">Night → Morning<small>Thu, 22:00 to 06:00</small></div></div>
+      <div class="f"><div class="k">Handed over by</div><div class="v">Hannah Weber<small>Night lead</small></div></div>
+      <div class="f"><div class="k">Acknowledged by</div><div class="v">Daniel Okafor<small>Morning lead · 06:04</small></div></div>
+      <div class="f"><div class="k">Stations</div><div class="v">1 Stop · 3 Warn · 1 Note<small>All 4 read back</small></div></div>
+      <div class="f"><div class="k">Still stuck</div><div class="v">C-14 · 4 shifts<small>Wheel nut runner</small></div></div>
+      <div class="f"><div class="k">Edits after signing</div><div class="v">None allowed<small>Corrections only</small></div></div>
+    </div>
+    <div class="hash">seal <b>8f3a…c912</b> · prev <b>51d0…7a4e</b><span class="ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>chain checked · 21 handovers</span></div>
+  </section>
+
+  <div class="chain" aria-label="Recent sealed handovers">
+    <div class="mini-plate"><div class="s">Wed · Morning</div><div class="h">2c71…09be</div></div><i class="link"></i>
+    <div class="mini-plate"><div class="s">Wed · Afternoon</div><div class="h">a4e2…5d13</div></div><i class="link"></i>
+    <div class="mini-plate"><div class="s">Wed · Night</div><div class="h">e90b…77c0</div></div><i class="link"></i>
+    <div class="mini-plate"><div class="s">Thu · Morning</div><div class="h">0d5f…b281</div></div><i class="link"></i>
+    <div class="mini-plate"><div class="s">Thu · Afternoon</div><div class="h">51d0…7a4e</div></div><i class="link"></i>
+    <div class="mini-plate now"><div class="s">Thu · Night</div><div class="h">8f3a…c912</div></div>
+  </div>
+
+  <section class="refuse" role="alert">
+    <div><div class="k">Trying to edit it afterwards</div><p>This handover was acknowledged at 06:04 and can't be changed. Add a correction instead.</p><code>Postgres refused the update: handover 0214 is sealed.</code></div>
+    <button class="btn">Add a correction</button>
+  </section>
+</main>
+</body>
+</html>

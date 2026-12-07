@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShiftRelay sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#040D12}
+a{color:#BEEBD9;text-decoration:none}a:hover{color:#DDF7EC;text-decoration:underline}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+input:focus-visible,button:focus-visible{outline:2px solid #9FE2C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #E8F0EC; background: #040D12">
+
+  <section style="flex: 999 1 600px; min-width: 0; box-sizing: border-box; padding: 40px 56px; display: flex; flex-direction: column; gap: 28px; border-right: 1px solid #183D3D; background: #040D12; position: relative; overflow: hidden; isolation: isolate">
+    <img src="../../brand/photos/ward-night.jpg" alt="" style="position: absolute; right: 0; top: 0; bottom: 0; width: 58%; height: 100%; object-fit: cover; object-position: 60% 50%; opacity: .6; z-index: -2">
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #040D12 38%, rgba(4,13,18,.82) 62%, rgba(4,13,18,.35) 100%)"></div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#9FE2C8"/><path d="M4 13h4l2-5 3 9 2-6 1 2h4" stroke="#040D12" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b style="font-size: 16px">ShiftRelay</b>
+      <span class="m" style="margin-left: 8px; font-size: 11px; color: #93B1A6; border: 1px solid #22504D; border-radius: 4px; padding: 2px 6px">WARD HANDOVER</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+      <h1 style="margin: 0; font-size: 42px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700">Every patient handed over.<br><span style="color: #BEEBD9">Nothing dropped between shifts.</span></h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #93B1A6">Handover is when things go missing: a review nobody chased, a scan nobody booked. Here is one pain review that was copied onto three handover sheets in a row.</p>
+    </div>
+
+    <div style="display: flex; gap: 6px; flex-wrap: wrap" role="tablist" aria-label="Story steps">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{s.active}}" onClick="{{s.pick}}" style="{{s.tabStyle}}">{{s.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isStep1}}" hint-placeholder-val="{{true}}">
+      <div style="max-width: 640px; display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #F4F1EA; color: #1F2328; border-radius: 6px; padding: 18px 20px; font-size: 14px; line-height: 1.7; box-shadow: 0 20px 40px -12px rgba(0,0,0,.6); transform: rotate(-0.6deg)">
+          <div class="m" style="font-size: 11px; color: #5A5F66; margin-bottom: 8px">WARD 7B · HANDOVER SHEET · MON DAY → NIGHT</div>
+          <div><b>Bed 12</b> T. Reed — hip repl. day 0. Pain 7/10. <u>Pain team to review.</u></div>
+          <div><b>Bed 15</b> L. Nyberg — CT abdo requested.</div>
+          <div><b>Bed 7</b> M. Hughes — falls risk.</div>
+        </div>
+        <p style="margin: 0; color: #93B1A6; font-size: 14px; line-height: 1.55"><b style="color: #E8F0EC">Monday 14:20.</b> The day nurse writes it down. No owner, no deadline, nothing that says it's urgent.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isStep2}}" hint-placeholder-val="{{false}}">
+      <div style="max-width: 640px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; gap: 14px; align-items: center; background: #0B1E22; border: 1px solid #183D3D; border-radius: 8px; padding: 12px 16px"><span class="m" style="width: 112px; font-size: 11px; color: #93B1A6">MON NIGHT</span><span>"Pain team to review" copied across. Not chased.</span></div>
+        <div style="display: flex; gap: 14px; align-items: center; background: #0B1E22; border: 1px solid #5C4F2A; border-radius: 8px; padding: 12px 16px"><span class="m" style="width: 112px; font-size: 11px; color: #F6D58A">TUE DAY</span><span>Copied again. Bleep unanswered.</span></div>
+        <div style="display: flex; gap: 14px; align-items: center; background: #0B1E22; border: 1px solid #6B3530; border-radius: 8px; padding: 12px 16px"><span class="m" style="width: 112px; font-size: 11px; color: #FFB1A6">TUE NIGHT</span><span>Pain 8/10 at 04:10. Still on the sheet, still open.</span></div>
+        <p style="margin: 4px 0 0; color: #93B1A6; font-size: 14px; line-height: 1.55"><b style="color: #E8F0EC">Three handovers, three signatures, no review.</b> And the paper sheet can be rewritten after the fact.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isStep3}}" hint-placeholder-val="{{false}}">
+      <div style="max-width: 640px; display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #0B1E22; border: 1px solid #22504D; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px -12px rgba(0,0,0,.6)">
+          <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center">
+            <span><span class="m" style="color: #93B1A6; font-size: 12px">BED 12</span> <b style="margin-left: 6px">Thomas Reed, 71</b></span>
+            <span class="m" style="font-size: 11px; font-weight: 600; color: #FFB1A6; background: rgba(255,122,107,.12); border: 1px solid #FF7A6B; border-radius: 4px; padding: 3px 8px">UNSTABLE</span>
+          </div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 14px"><span style="flex: 1 1 200px">Pain team review of pain plan</span><span style="color: #93B1A6; font-size: 12px">Daniel Okafor · by 08:00</span><span class="m" style="font-size: 11px; color: #FFB1A6; background: rgba(255,122,107,.12); border-radius: 4px; padding: 2px 6px">STUCK 3×</span></div>
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #93B1A6; border-top: 1px solid #183D3D; padding-top: 10px"><span>Read back: "I own it, escalate by 08:00"</span><span style="color: #BEEBD9">Sealed 07:11 · can't be rewritten</span></div>
+        </div>
+        <p style="margin: 0; color: #93B1A6; font-size: 14px; line-height: 1.55"><b style="color: #E8F0EC">With ShiftRelay:</b> every action has an owner and a time, anything carried 3× is flagged as stuck, the incoming nurse says it back, and the signed handover is sealed.</p>
+      </div>
+    </sc-if>
+
+    <div class="m" style="margin-top: auto; display: flex; gap: 20px; flex-wrap: wrap; font-size: 11px; color: #7FA294"><span>OWNER ON EVERY ACTION</span><span>CARRIED COUNT, NEVER TYPED</span><span>READ-BACK BEFORE SIGN-OFF</span><span>SEALED AFTER SIGNING</span></div>
+  </section>
+
+  <section style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; padding: 40px 56px; display: flex; align-items: center; justify-content: center; background: #071519">
+    <form style="width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 18px">
+      <div><h2 style="margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em">Sign in</h2><p style="margin: 0; color: #93B1A6; font-size: 14px">Pick up the ward where the last shift left it.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="em" style="font-size: 13px; font-weight: 500">Work email</label><input id="em" type="email" value="daniel.okafor@staldric.example" style="height: 42px; box-sizing: border-box; background: #0B1E22; border: 1px solid #5C8374; border-radius: 6px; padding: 0 12px; color: #E8F0EC; font: inherit; font-size: 14px"></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between"><label for="pw" style="font-size: 13px; font-weight: 500">Password</label><a href="#" style="font-size: 12px">Forgot?</a></div><input id="pw" type="password" value="••••••••••" style="height: 42px; box-sizing: border-box; background: #0B1E22; border: 1px solid #5C8374; border-radius: 6px; padding: 0 12px; color: #E8F0EC; font: inherit; font-size: 14px"></div>
+      <button type="button" style="height: 42px; border: 0; border-radius: 6px; background: #9FE2C8; color: #040D12; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Sign in</button>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #7FA294"><span style="flex: 1; height: 1px; background: #183D3D"></span>or<span style="flex: 1; height: 1px; background: #183D3D"></span></div>
+      <a href="#" style="height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid #2C5C57; border-radius: 6px; color: #E8F0EC; font-weight: 600; font-size: 14px">Create a ward workspace</a>
+      <p style="margin: 0; font-size: 12px; color: #7FA294; line-height: 1.5; text-align: center">Try it with the Ward 7B example: fictional patients, a week of handovers. Not a medical device.</p>
+    </form>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { step: 0 }; }
+  componentDidMount(){ this.t = setInterval(() => this.setState({ step: (this.state.step + 1) % 3 }), 4500); }
+  componentWillUnmount(){ clearInterval(this.t); }
+  renderVals() {
+    const step = this.state.step;
+    const steps = ['01  MON 14:20', '02  CARRIED 3×', '03  WITH SHIFTRELAY'].map((label, i) => ({
+      label, active: i === step ? 'true' : 'false',
+      pick: () => { clearInterval(this.t); this.setState({ step: i }); },
+      tabStyle: "height: 32px; padding: 0 12px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer; " + (i === step ? 'background: #9FE2C8; color: #040D12; border: 1px solid #9FE2C8' : 'background: #0B1E22; color: #93B1A6; border: 1px solid #22504D')
+    }));
+    return { steps, isStep1: step === 0, isStep2: step === 1, isStep3: step === 2 };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: shiftrelay
+          POSTGRES_PASSWORD: shiftrelay
+          POSTGRES_DB: shiftrelay
+        ports: ["5436:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shiftrelay" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://shiftrelay:shiftrelay@127.0.0.1:5436/shiftrelay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: npm ci
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check server api
+          ruff format --check server api
+          npm run lint
+          npm run typecheck
+      - name: Web unit tests
+        run: npm test
+      - name: Python tests (real Postgres)
+        run: python -m pytest --create-db
+      - name: Migrate for e2e
+        run: python server/manage.py migrate
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - name: End-to-end (Chromium, WebKit, Firefox) with axe
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14

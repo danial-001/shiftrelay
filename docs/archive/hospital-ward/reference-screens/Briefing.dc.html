@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ward handover console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#040D12}
+a{color:#BEEBD9;text-decoration:none}a:hover{color:#DDF7EC}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+button:focus-visible,textarea:focus-visible{outline:2px solid #9FE2C8;outline-offset:2px}
+.row:hover{background:#10292B}
+</style>
+</helmet>
+<div style="min-height: 1120px; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #E8F0EC; background: #040D12; font-size: 14px">
+
+  <!-- Top bar -->
+  <header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 20px; border-bottom: 1px solid #183D3D; background: #071519">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#9FE2C8"/><path d="M4 13h4l2-5 3 9 2-6 1 2h4" stroke="#040D12" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b style="font-size: 15px; letter-spacing: -0.01em">ShiftRelay</b>
+    </div>
+    <span style="color: #2C5C57">/</span>
+    <button type="button" style="height: 32px; padding: 0 10px; background: #10292B; border: 1px solid #22504D; border-radius: 6px; color: #E8F0EC; font: inherit; font-size: 13px; cursor: pointer">St. Aldric General · Ward 7B Surgical ▾</button>
+    <button type="button" style="flex: 1 1 220px; max-width: 360px; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; background: #0B1E22; border: 1px solid #22504D; border-radius: 6px; color: #93B1A6; font: inherit; font-size: 13px; cursor: pointer">Search beds, patients, actions…<span class="m" style="font-size: 11px; border: 1px solid #22504D; border-radius: 4px; padding: 1px 5px">⌘K</span></button>
+    <span class="m" style="margin-left: auto; font-size: 13px; color: #93B1A6">WED 09 DEC · <span style="color: #E8F0EC">07:06</span></span>
+    <span style="width: 28px; height: 28px; border-radius: 999px; background: #22504D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center" aria-label="Daniel Okafor">DO</span>
+  </header>
+
+  <!-- Shift band -->
+  <section aria-label="Shift timeline" style="padding: 12px 20px 14px; border-bottom: 1px solid #183D3D; background: #071519; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px">
+      <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #9FE2C8; box-shadow: 0 0 0 4px rgba(159,226,200,.18)"></span><b>Handover in progress</b><span style="color: #93B1A6">Night → Day · window 07:00–07:30</span></span>
+      <span class="m" style="color: #93B1A6">NIGHT 19:00–07:30 · DAY 07:00–19:30</span>
+    </div>
+    <div style="position: relative; height: 28px; border-radius: 6px; background: #0B1E22; border: 1px solid #183D3D; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 31.25%; background: #0D2226"></div>
+      <div style="position: absolute; left: 29.2%; top: 0; bottom: 0; width: 52.1%; background: #12302F"></div>
+      <div style="position: absolute; left: 79.2%; top: 0; bottom: 0; width: 20.8%; background: #0D2226"></div>
+      <div style="position: absolute; left: 29.2%; top: 0; bottom: 0; width: 2.1%; background: rgba(159,226,200,.35)"></div>
+      <div style="position: absolute; left: 79.2%; top: 0; bottom: 0; width: 2.1%; background: rgba(159,226,200,.18)"></div>
+      <span class="m" style="position: absolute; left: 8px; top: 6px; font-size: 11px; color: #93B1A6">NIGHT · Isabel Moreno</span>
+      <span class="m" style="position: absolute; left: 33%; top: 6px; font-size: 11px; color: #DDF7EC">DAY · Daniel Okafor</span>
+      <span class="m" style="position: absolute; left: 82%; top: 6px; font-size: 11px; color: #93B1A6">NIGHT</span>
+      <div style="position: absolute; left: 29.6%; top: -2px; bottom: -2px; width: 2px; background: #E8F0EC"></div>
+    </div>
+    <div class="m" style="display: flex; justify-content: space-between; font-size: 10px; color: #7FA294"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  </section>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+    <!-- Ward list -->
+    <nav aria-label="Beds" style="flex: 1 1 280px; max-width: 320px; min-width: 0; border-right: 1px solid #183D3D; background: #071519; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 10px">
+        <b style="font-size: 13px">Ward 7B · 6 of 24 beds</b>
+        <span class="m" style="font-size: 11px; color: #93B1A6">{{readCount}}/6 READ</span>
+      </div>
+      <div style="padding: 0 16px 12px; display: flex; flex-direction: column; gap: 6px">
+        <span class="m" style="font-size: 10px; color: #93B1A6; letter-spacing: .06em">WARD MAP · BAYS A–D</span>
+        <div role="img" aria-label="Ward map: 24 beds, 2 unstable, 2 watcher, rest stable or empty" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{tiles}}" as="t" hint-placeholder-count="24"><span class="m" style="{{t.style}}">{{t.n}}</span></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px; padding: 0 16px 12px; flex-wrap: wrap; font-size: 11px">
+        <span style="background: rgba(255,122,107,.12); color: #FFB1A6; border-radius: 4px; padding: 2px 6px">2 unstable</span>
+        <span style="background: rgba(242,193,78,.12); color: #F6D58A; border-radius: 4px; padding: 2px 6px">2 watcher</span>
+        <span style="background: rgba(124,185,232,.10); color: #B5D8F2; border-radius: 4px; padding: 2px 6px">2 stable</span>
+      </div>
+      <sc-for list="{{beds}}" as="b" hint-placeholder-count="6">
+        <button type="button" class="row" onClick="{{b.pick}}" style="{{b.rowStyle}}">
+          <span class="m" style="width: 30px; font-size: 13px; color: #93B1A6">{{b.bed}}</span>
+          <span style="width: 8px; height: 8px; border-radius: 999px; flex: none; background: {{b.dot}}"></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left">
+            <span style="font-size: 13px; font-weight: 600; color: #E8F0EC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.name}}</span>
+            <span style="font-size: 11px; color: #93B1A6">{{b.sub}}</span>
+          </span>
+          <span class="m" style="font-size: 10px; color: {{b.carryColor}}">{{b.carry}}</span>
+          <span style="font-size: 11px; color: #9FE2C8; width: 12px">{{b.tick}}</span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <!-- Patient handover -->
+    <main style="flex: 999 1 520px; min-width: 0; padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="m" style="font-size: 12px; color: #93B1A6">BED {{cur.bed}} · {{cur.mrn}}</span>
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">{{cur.name}}</h1>
+          <span style="color: #93B1A6">{{cur.reason}}</span>
+        </div>
+        <span style="{{cur.sevStyle}}">{{cur.sev}}</span>
+      </div>
+
+      <section style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h2 class="m" style="margin: 0; font-size: 11px; letter-spacing: 0.08em; color: #93B1A6; font-weight: 500">SUMMARY</h2>
+        <p style="margin: 0; line-height: 1.6">{{cur.summary}}</p>
+      </section>
+
+      <sc-if value="{{cur.hasTrail}}" hint-placeholder-val="{{true}}">
+        <section style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px"><h2 class="m" style="margin: 0; font-size: 11px; letter-spacing: 0.08em; color: #93B1A6; font-weight: 500">PAIN SCORE · LAST 48 H</h2><span class="m" style="font-size: 11px; color: #FFB1A6">ABOVE 7 FOR 3 SHIFTS</span></div>
+          <svg role="img" aria-label="Pain score chart: rose from 5 to 8 over 48 hours, above the target line of 7 for most of the last three shifts" viewBox="0 0 640 120" preserveAspectRatio="none" style="width: 100%; height: 120px; display: block">
+            <rect x="0" y="0" width="160" height="104" fill="#071519"/><rect x="160" y="0" width="160" height="104" fill="#0D2226"/><rect x="320" y="0" width="160" height="104" fill="#071519"/><rect x="480" y="0" width="160" height="104" fill="#0D2226"/>
+            <line x1="0" y1="34" x2="640" y2="34" stroke="#F2C14E" stroke-width="1" stroke-dasharray="4 4"/>
+            <polyline points="10,60 60,48 110,34 160,40 210,28 260,34 300,22 350,28 400,34 440,22 490,28 540,16 590,22 630,16" fill="none" stroke="#FF7A6B" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="630" cy="16" r="4" fill="#FF7A6B"/>
+            <text x="6" y="117" fill="#93B1A6" font-size="10" font-family="JetBrains Mono">MON DAY</text><text x="166" y="117" fill="#93B1A6" font-size="10" font-family="JetBrains Mono">MON NIGHT</text><text x="326" y="117" fill="#93B1A6" font-size="10" font-family="JetBrains Mono">TUE DAY</text><text x="486" y="117" fill="#93B1A6" font-size="10" font-family="JetBrains Mono">TUE NIGHT</text>
+            <text x="600" y="30" fill="#F6D58A" font-size="10" font-family="JetBrains Mono">7</text>
+          </svg>
+        </section>
+      </sc-if>
+
+      <section style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; overflow: hidden">
+        <div style="display: flex; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #183D3D"><h2 class="m" style="margin: 0; font-size: 11px; letter-spacing: 0.08em; color: #93B1A6; font-weight: 500">ACTIONS FOR DAY SHIFT</h2><span class="m" style="font-size: 11px; color: #93B1A6">OWNER · DUE · CARRIED</span></div>
+        <sc-for list="{{cur.actions}}" as="a" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #133033; flex-wrap: wrap">
+            <span style="flex: 1 1 260px; min-width: 0">{{a.text}}</span>
+            <span style="font-size: 12px; color: #93B1A6; width: 120px">{{a.owner}}</span>
+            <span class="m" style="font-size: 12px; width: 48px">{{a.due}}</span>
+            <span class="m" style="{{a.carryStyle}}">{{a.carry}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+        <h2 class="m" style="margin: 0; font-size: 11px; letter-spacing: 0.08em; color: #93B1A6; font-weight: 500">IF THIS HAPPENS → DO THIS</h2>
+        <sc-for list="{{cur.ifs}}" as="f" hint-placeholder-count="1">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap"><span class="m" style="color: #F6D58A; font-size: 12px; padding-top: 2px">IF</span><span style="flex: 1 1 200px">{{f.when}}</span><span class="m" style="color: #BEEBD9; font-size: 12px; padding-top: 2px">THEN</span><span style="flex: 1 1 200px">{{f.then}}</span></div>
+        </sc-for>
+      </section>
+
+      <sc-if value="{{cur.hasTrail}}" hint-placeholder-val="{{true}}">
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 class="m" style="margin: 0; font-size: 11px; letter-spacing: 0.08em; color: #93B1A6; font-weight: 500">WHY IT SAYS CARRIED 3×</h2>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+            <div style="border-top: 2px solid #2C5C57; padding-top: 8px; font-size: 12px; color: #93B1A6"><span class="m" style="color: #E8F0EC">MON DAY</span><br>Pain 7/10 reported 14:20. Pain team review requested.</div>
+            <div style="border-top: 2px solid #F2C14E; padding-top: 8px; font-size: 12px; color: #93B1A6"><span class="m" style="color: #F6D58A">MON NIGHT · 1×</span><br>Not reviewed. Handed over open.</div>
+            <div style="border-top: 2px solid #FB923C; padding-top: 8px; font-size: 12px; color: #93B1A6"><span class="m" style="color: #FDBA74">TUE DAY · 2×</span><br>Bleep unanswered. Handed over open.</div>
+            <div style="border-top: 2px solid #FF7A6B; padding-top: 8px; font-size: 12px; color: #93B1A6"><span class="m" style="color: #FFB1A6">TUE NIGHT · 3× STUCK</span><br>Pain 8/10 at 04:10. Still open.</div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{showCorrection}}" hint-placeholder-val="{{false}}">
+        <div style="border: 1px dashed #9FE2C8; border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+          <span class="m" style="font-size: 11px; color: #BEEBD9">CORRECTION · ISABEL MORENO · 07:14 · original kept above</span>
+          <span>Pain score at 04:10 was 8/10, not 6/10.</span>
+        </div>
+      </sc-if>
+    </main>
+
+    <!-- Read-back -->
+    <aside style="flex: 1 1 300px; max-width: 340px; min-width: 0; border-left: 1px solid #183D3D; background: #071519; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{notSealed}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <div><h2 style="margin: 0 0 4px; font-size: 15px">Take the ward</h2><p style="margin: 0; color: #93B1A6; line-height: 1.5; font-size: 13px">Open each bed. For unstable patients, say back what you'll do. Acknowledging seals the handover.</p></div>
+          <div style="height: 6px; border-radius: 999px; background: #133033; overflow: hidden"><div style="height: 6px; background: #9FE2C8; width: {{progress}}"></div></div>
+          <button type="button" onClick="{{markRead}}" style="height: 36px; border: 1px solid #22504D; border-radius: 6px; background: #10292B; color: #E8F0EC; font: inherit; font-size: 13px; cursor: pointer">{{markLabel}}</button>
+          <label for="rb" style="font-size: 12px; color: #93B1A6">Read-back for Bed 12 (required, unstable)</label>
+          <textarea id="rb" rows="4" style="resize: vertical; background: #0B1E22; border: 1px solid #5C8374; border-radius: 6px; color: #E8F0EC; font: inherit; font-size: 13px; padding: 8px; line-height: 1.5">I own the pain review. Escalate to Dr. Brandt by 08:00; if pain stays above 7 or BP drops below 90, call rapid response.</textarea>
+          <button type="button" onClick="{{ack}}" style="{{ackStyle}}">Acknowledge handover <span class="m" style="font-size: 11px; opacity: .7">⌘↵</span></button>
+          <span style="font-size: 12px; color: #93B1A6; text-align: center">{{ackHint}}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{sealed}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding-top: 12px">
+          <div style="width: 68px; height: 68px; border-radius: 999px; border: 2px solid #9FE2C8; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(159,226,200,.08)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9FE2C8" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h2 style="margin: 0; font-size: 16px">Handover sealed</h2>
+          <p style="margin: 0; color: #93B1A6; font-size: 13px; line-height: 1.5">Acknowledged by <b style="color: #E8F0EC">Daniel Okafor</b> at <span class="m">07:11</span>. It can't be edited now, only corrected.</p>
+          <span class="m" style="font-size: 11px; color: #93B1A6; background: #10292B; border-radius: 4px; padding: 4px 8px">seal 9f3c…e21a · chain ✓ 214 handovers</span>
+          <button type="button" onClick="{{correct}}" style="height: 36px; width: 100%; border: 1px solid #2C5C57; border-radius: 6px; background: #10292B; color: #E8F0EC; font: inherit; font-size: 13px; cursor: pointer">Add a correction</button>
+          <button type="button" onClick="{{reset}}" style="height: 30px; border: 0; background: none; color: #BEEBD9; font: inherit; font-size: 12px; cursor: pointer">Replay demo</button>
+        </div>
+      </sc-if>
+      <div style="margin-top: auto; border-top: 1px solid #183D3D; padding-top: 12px; font-size: 11px; color: #7FA294; line-height: 1.5">Demo ward with fictional patients. Not a medical device.</div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 0, read: { 0: true }, sealed: false, corrected: false }; }
+  renderVals() {
+    const S = this.state;
+    const sev = { U: ['UNSTABLE', '#FF7A6B', 'rgba(255,122,107,.12)', '#FFB1A6'], W: ['WATCHER', '#F2C14E', 'rgba(242,193,78,.12)', '#F6D58A'], S: ['STABLE', '#7CB9E8', 'rgba(124,185,232,.10)', '#B5D8F2'] };
+    const cs = (n) => n >= 3 ? 'font-size: 11px; color: #FFB1A6; background: rgba(255,122,107,.12); border-radius: 4px; padding: 2px 6px' : n === 2 ? 'font-size: 11px; color: #F6D58A; background: rgba(242,193,78,.12); border-radius: 4px; padding: 2px 6px' : n === 1 ? 'font-size: 11px; color: #93B1A6; background: #133033; border-radius: 4px; padding: 2px 6px' : 'font-size: 11px; color: #BEEBD9; background: rgba(159,226,200,.10); border-radius: 4px; padding: 2px 6px';
+    const cl = (n) => n >= 3 ? 'STUCK ' + n + '×' : n ? 'CARRIED ' + n + '×' : 'NEW';
+    const data = [
+      { bed: '12', s: 'U', name: 'Thomas Reed, 71', mrn: 'MRN 40-118-207', sub: 'Day 2 after hip replacement', reason: 'Day 2 after right hip replacement · allergy: penicillin', c: 3, trail: true,
+        summary: 'Pain not controlled since Monday afternoon (8/10 at 04:10 despite regular pain relief). Observations otherwise stable, BP 104/66. Mobilised to chair once.',
+        actions: [['Pain team review of pain plan', 'Daniel Okafor', '08:00', 3], ['Repeat blood count (Hb 92 yesterday)', 'Chloe Martin', '10:00', 1], ['Physio: walk with frame', 'Physio team', '14:00', 0]],
+        ifs: [['Pain stays above 7 after next dose', 'Bleep Dr. Sofia Brandt, surgical registrar'], ['BP below 90 or new confusion', 'Call rapid response team']] },
+      { bed: '04', s: 'U', name: 'Elena Kovacs, 58', mrn: 'MRN 40-221-645', sub: 'Possible infection, on watch', reason: 'Bowel surgery 3 days ago · temperature rising', c: 1,
+        summary: 'Temperature 38.4 at 05:00, heart rate 104. Blood cultures taken, antibiotics started 05:30.',
+        actions: [['Check lactate result', 'Marcus Lindqvist', '07:45', 1], ['Fluid balance chart every 2 h', 'Marcus Lindqvist', 'q2h', 0]],
+        ifs: [['Heart rate above 120 or BP below 90', 'Start sepsis pathway, call outreach team']] },
+      { bed: '07', s: 'W', name: 'Margaret Hughes, 84', mrn: 'MRN 40-077-310', sub: 'Fall risk, bed alarm on', reason: 'Wrist fracture repair · confused at night', c: 2,
+        summary: 'Got up alone twice overnight. Bed alarm on, bed lowest position. Daughter visiting 11:00.',
+        actions: [['Falls assessment update', 'Tomás Rivera', '09:00', 2], ['Talk to daughter about home support', 'Tomás Rivera', '11:00', 0]],
+        ifs: [['Found on floor', 'Do not move, call doctor, complete incident form']] },
+      { bed: '15', s: 'W', name: 'Lars Nyberg, 66', mrn: 'MRN 40-301-552', sub: 'Waiting for CT scan', reason: 'Abdominal pain under investigation', c: 2,
+        summary: 'CT abdomen requested Monday, slot not booked yet. Nil by mouth since midnight.',
+        actions: [['Confirm CT slot with radiology', 'Chloe Martin', '08:30', 2]],
+        ifs: [['CT not booked by 10:00', 'Escalate to ward manager Hannah Weber']] },
+      { bed: '19', s: 'S', name: 'Amara Okoye, 43', mrn: 'MRN 40-412-019', sub: 'Home today', reason: 'Gallbladder removal · recovering well', c: 0,
+        summary: 'Eating and walking. Discharge letter drafted.', actions: [['Discharge medicines from pharmacy', 'Marcus Lindqvist', '12:00', 0]], ifs: [['Pharmacy delayed past 14:00', 'Move to discharge lounge']] },
+      { bed: '21', s: 'S', name: 'James Carter, 52', mrn: 'MRN 40-509-884', sub: 'New admission 03:40', reason: 'Hernia repair planned for today', c: 0,
+        summary: 'Admitted 03:40, consent signed, theatre list position 2.', actions: [['Pre-op checklist', 'Chloe Martin', '08:00', 0]], ifs: [['Theatre delayed', 'Keep fasting, update patient']] }
+    ];
+    const beds = data.map((d, i) => ({
+      bed: d.bed, name: d.name, sub: d.sub, dot: sev[d.s][1], carry: d.c ? (d.c >= 3 ? 'STUCK' : d.c + '×') : '', carryColor: d.c >= 3 ? '#FFB1A6' : d.c === 2 ? '#F6D58A' : '#93B1A6',
+      tick: S.read[i] ? '✓' : '', pick: () => this.setState({ sel: i }),
+      rowStyle: 'display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 16px; border: 0; border-top: 1px solid #133033; font: inherit; cursor: pointer; ' + (S.sel === i ? 'background: #12302F; box-shadow: inset 2px 0 0 #9FE2C8' : 'background: transparent')
+    }));
+    const d = data[S.sel], v = sev[d.s];
+    const cur = { ...d, sev: v[0], hasTrail: !!d.trail,
+      sevStyle: 'font-family: JetBrains Mono, monospace; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: ' + v[3] + '; background: ' + v[2] + '; border: 1px solid ' + v[1] + '; border-radius: 6px; padding: 6px 10px',
+      actions: d.actions.map(a => ({ text: a[0], owner: a[1], due: a[2], carry: cl(a[3]), carryStyle: cs(a[3]) })),
+      ifs: d.ifs.map(f => ({ when: f[0], then: f[1] })) };
+    const sevByBed = {}; data.forEach(x => { sevByBed[+x.bed] = x.s; });
+    const tiles = Array.from({ length: 24 }, (_, i) => { const n = i + 1, s = sevByBed[n], empty = [3, 9, 17, 23].includes(n);
+      const base = 'font-size: 10px; text-align: center; height: 22px; line-height: 22px; border-radius: 4px; ';
+      const st = s === 'U' ? 'background: rgba(255,122,107,.22); color: #FFB1A6; border: 1px solid #FF7A6B' : s === 'W' ? 'background: rgba(242,193,78,.18); color: #F6D58A; border: 1px solid #F2C14E' : s === 'S' ? 'background: rgba(124,185,232,.16); color: #B5D8F2; border: 1px solid #7CB9E8' : empty ? 'background: transparent; color: #5C8374; border: 1px dashed #22504D' : 'background: #10292B; color: #93B1A6; border: 1px solid #183D3D';
+      return { n: String(n).padStart(2, '0'), style: base + st + (data[S.sel] && +data[S.sel].bed === n ? '; box-shadow: 0 0 0 2px #9FE2C8' : '') }; });
+    const readCount = Object.keys(S.read).length, ready = readCount === 6;
+    return {
+      beds, tiles, cur, readCount, progress: Math.round(readCount / 6 * 100) + '%',
+      markLabel: S.read[S.sel] ? 'Bed ' + d.bed + ' read ✓ — next bed' : 'Mark Bed ' + d.bed + ' as read',
+      markRead: () => { const r = { ...S.read, [S.sel]: true }; const next = [0,1,2,3,4,5].find(i => !r[i]); this.setState({ read: r, sel: next === undefined ? S.sel : next }); },
+      sealed: S.sealed, notSealed: !S.sealed, showCorrection: S.corrected && S.sel === 0,
+      ackHint: ready ? 'All 6 beds read. Ready to sign.' : (6 - readCount) + ' beds still to read.',
+      ackStyle: 'height: 40px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; font-size: 14px; ' + (ready ? 'background: #9FE2C8; color: #040D12; cursor: pointer' : 'background: #133033; color: #7FA294; cursor: not-allowed'),
+      ack: () => ready && this.setState({ sealed: true, sel: 0 }),
+      correct: () => this.setState({ corrected: true, sel: 0 }),
+      reset: () => this.setState({ sel: 0, read: { 0: true }, sealed: false, corrected: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

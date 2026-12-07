@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShiftRelay brand board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+</style>
+</helmet>
+<div style="width: 1440px; height: 980px; box-sizing: border-box; padding: 56px 64px; background: #040D12; font-family: Inter, system-ui, sans-serif; color: #E8F0EC; display: flex; flex-direction: column; gap: 28px">
+  <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#9FE2C8"/><path d="M4 13h4l2-5 3 9 2-6 1 2h4" stroke="#040D12" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1 style="margin: 0; font-size: 30px; letter-spacing: -0.03em">ShiftRelay · ward console</h1><span style="font-size: 14px; color: #93B1A6">Colour Hunt palette #040D12 · #183D3D · #5C8374 · #93B1A6, extended with a mint signal and three I-PASS severity colours.</span></div>
+    </div>
+    <span class="m" style="font-size: 11px; color: #93B1A6">TOKENS v2 · ALL TEXT ≥ 4.5:1 · CONTROLS ≥ 3:1</span>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #040D12; border: 1px solid #22504D"></div><b style="font-size: 13px">night · bg</b><span class="m" style="font-size: 11px; color: #93B1A6">#040D12 palette</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #183D3D"></div><b style="font-size: 13px">deep teal · lines</b><span class="m" style="font-size: 11px; color: #93B1A6">#183D3D palette</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #5C8374"></div><b style="font-size: 13px">sage · controls</b><span class="m" style="font-size: 11px; color: #93B1A6">#5C8374 palette</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #93B1A6"></div><b style="font-size: 13px">mist · text-2</b><span class="m" style="font-size: 11px; color: #93B1A6">#93B1A6 palette 8.5:1</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #9FE2C8"></div><b style="font-size: 13px">signal (added)</b><span class="m" style="font-size: 11px; color: #93B1A6">#9FE2C8 · buttons</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #FF7A6B"></div><b style="font-size: 13px">unstable (added)</b><span class="m" style="font-size: 11px; color: #93B1A6">#FF7A6B · #FFB1A6</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #F2C14E"></div><b style="font-size: 13px">watcher (added)</b><span class="m" style="font-size: 11px; color: #93B1A6">#F2C14E · #F6D58A</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 76px; border-radius: 10px; background: #7CB9E8"></div><b style="font-size: 13px">stable (added)</b><span class="m" style="font-size: 11px; color: #93B1A6">#7CB9E8 · #B5D8F2</span></div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+    <div style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <span class="m" style="font-size: 11px; color: #93B1A6">TYPE · INTER + JETBRAINS MONO</span>
+      <span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1">Every patient handed over.</span>
+      <span style="font-size: 20px; font-weight: 600">Thomas Reed, 71 · Day 2 after hip replacement</span>
+      <span style="font-size: 14px; line-height: 1.6; color: #93B1A6">Body 14/22. Plain words: hand over, read back, acknowledge, carried, stuck, correction.</span>
+      <span class="m" style="font-size: 13px">BED 12 · MRN 40-118-207 · 07:06 · NIGHT → DAY · ⌘K</span>
+    </div>
+    <div style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+      <span class="m" style="font-size: 11px; color: #93B1A6">SEVERITY + CARRIED · ALWAYS A WORD, NEVER COLOUR ALONE</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <span class="m" style="font-size: 12px; font-weight: 600; color: #FFB1A6; background: #2D2B2C; border: 1px solid #FF7A6B; border-radius: 6px; padding: 5px 10px">UNSTABLE</span>
+        <span class="m" style="font-size: 12px; font-weight: 600; color: #F6D58A; background: #2B3528; border: 1px solid #F2C14E; border-radius: 6px; padding: 5px 10px">WATCHER</span>
+        <span class="m" style="font-size: 12px; font-weight: 600; color: #B5D8F2; background: #1B343E; border: 1px solid #7CB9E8; border-radius: 6px; padding: 5px 10px">STABLE</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <span class="m" style="font-size: 11px; color: #BEEBD9; background: #203939; border-radius: 4px; padding: 3px 8px">NEW</span>
+        <span class="m" style="font-size: 11px; color: #93B1A6; background: #133033; border-radius: 4px; padding: 3px 8px">CARRIED 1×</span>
+        <span class="m" style="font-size: 11px; color: #F6D58A; background: #2B3528; border-radius: 4px; padding: 3px 8px">CARRIED 2×</span>
+        <span class="m" style="font-size: 11px; color: #FFB1A6; background: #2D2B2C; border-radius: 4px; padding: 3px 8px">STUCK 3×</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: #9FE2C8; color: #040D12; font: inherit; font-weight: 600; font-size: 14px">Acknowledge handover ⌘↵</button>
+        <button type="button" style="height: 40px; padding: 0 16px; border: 1px solid #5C8374; border-radius: 6px; background: #10292B; color: #E8F0EC; font: inherit; font-weight: 600; font-size: 14px">Add a correction</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+    <div style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+      <span class="m" style="font-size: 11px; color: #BEEBD9">BORROWED FROM REAL SYSTEMS</span>
+      <span style="font-size: 13px; line-height: 1.6; color: #C7D8D1">I-PASS hospital handover (severity, summary, actions with owner, if-then, read-back) · incident.io / PagerDuty shift reports · industrial eLogbooks where open items roll over until closed.</span>
+    </div>
+    <div style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+      <span class="m" style="font-size: 11px; color: #BEEBD9">LAYOUT</span>
+      <span style="font-size: 13px; line-height: 1.6; color: #C7D8D1">Top bar with ⌘K · 24-hour shift band with handover window and now-cursor · three panes: beds, patient handover, read-back. Dense, keyboard-first. Light theme as an option.</span>
+    </div>
+    <div style="background: #0B1E22; border: 1px solid #183D3D; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+      <span class="m" style="font-size: 11px; color: #BEEBD9">MOTION</span>
+      <span style="font-size: 13px; line-height: 1.6; color: #C7D8D1">Bed rows slide in (30 ms stagger). Read progress fills. Acknowledge: ring pulse and lock, 480 ms. Now-cursor ticks every minute. Reduced motion: fade only.</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
